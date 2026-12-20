@@ -1,0 +1,61 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimanual Bin Transfer · 视频演示</title>
+<link rel="stylesheet" href="page.css">
+<style>
+video{display:block;background:#05080d;width:100%;height:min(60vh,62vw);border-radius:8px;object-fit:contain}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+nav a{border:1px solid var(--line);border-radius:8px;overflow:hidden;color:var(--ink);background:var(--card)}
+nav a:hover{text-decoration:none;border-color:var(--a)}
+nav img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#05080d}
+nav span{display:block;padding:9px 12px;font-size:14px;font-weight:600}
+nav [aria-current]{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+footer{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+@media(max-width:700px){nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<div class="top"><b>Bimanual Bin Transfer</b><a href="index.html" aria-current="page" id="nv"></a><a href="explorer.html" id="ne"></a><a href="https://github.com/reyuri/bimanual-bin-transfer">GitHub</a><button id="lang"></button></div>
+<h1 id="heading"></h1><p id="note"></p>
+<video controls playsinline muted autoplay preload="metadata" id="player"></video>
+<nav id="clips"></nav>
+<footer><span id="caption"></span><a id="download" download></a></footer>
+</main>
+<script>
+const records=[
+ ['robot','z1-h','ZDL Z1-H 拟用本体','ZDL Z1-H platform','轮式人形机器人的本体演示。项目中的搬运策略仅在仿真内验证。','Platform footage only. The transfer policy was evaluated in simulation.'],
+ ['sim','expert-views','5 kg 仿真示范','5 kg demonstration','540 mm 货架。左上为全景，右上为头部，下排为左右腕相机。','540 mm shelf. Overview and head camera above, wrist cameras below.'],
+ ['2kg','2kg-three-views','2 kg 低位抬升','2 kg low shelf','上排 R1 在低位抬升时停滞。下排加入 FastHarness，直腰后完成转运。','Top: R1 stalls during lift. Bottom: FastHarness straightens the torso and completes the transfer.'],
+ ['5kg','5kg-three-views','5 kg 高位越框','5 kg rim clearance','上排 R1 在 16.54 秒碰到邻箱。下排加入 FastHarness，抬高越障后对心下放。','Top: R1 strikes a neighboring bin at 16.54 s. Bottom: FastHarness clears the obstacle and lowers the bin.']
+];
+const el=id=>document.getElementById(id);
+let en=new URLSearchParams(location.search).get('lang')==='en';
+function show(){
+ const row=records.find(r=>'#'+r[0]===location.hash)||records[0];
+ document.documentElement.lang=en?'en':'zh-CN';
+ document.title='Bimanual Bin Transfer · '+(en?'Videos':'视频演示');
+ el('lang').textContent=en?'中文':'English';
+ el('nv').textContent=en?'Videos':'视频';
+ el('ne').textContent=en?'Trial explorer':'逐局数据';
+ el('ne').href='explorer.html'+(en?'?lang=en':'');
+ el('heading').textContent=row[en?3:2];
+ el('note').textContent=row[en?5:4];
+ el('caption').textContent=en?'Original speed, silent footage':'原速播放，无音轨';
+ el('download').textContent=en?'Download MP4':'下载 MP4';
+ const src='media/'+row[1]+'.mp4';
+ el('download').href=src;
+ const v=el('player');
+ if(v.getAttribute('src')!==src){v.poster='media/'+row[1]+'.jpg';v.src=src;v.play().catch(()=>{});}
+ el('clips').replaceChildren(...records.map(r=>{
+   const a=document.createElement('a');a.href='#'+r[0];
+   const i=new Image();i.src='media/'+r[1]+'.jpg';i.alt='';
+   const s=document.createElement('span');s.textContent=r[en?3:2];
+   a.append(i,s);if(row===r)a.setAttribute('aria-current','page');return a;
+ }));
+}
+el('lang').onclick=()=>{en=!en;show()};
+window.addEventListener('hashchange',show);show();
+</script>
+</html>
